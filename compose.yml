@@ -77,7 +77,7 @@ services:
 
   # API server
   api:
-    image: ghcr.io/stoatchat/api:v0.11.1
+    image: legitservices/stoked-api:sgc
     depends_on:
       database:
         condition: service_healthy
@@ -93,7 +93,7 @@ services:
 
   # Events service
   events:
-    image: ghcr.io/stoatchat/events:v0.11.1
+    image: legitservices/stoked-events:sgc
     depends_on:
       database:
         condition: service_healthy
@@ -107,7 +107,7 @@ services:
 
   # File server
   autumn:
-    image: ghcr.io/stoatchat/file-server:v0.11.1
+    image: legitservices/stoked-file-server:sgc
     depends_on:
       database:
         condition: service_healthy
@@ -121,7 +121,7 @@ services:
 
   # Metadata and image proxy
   january:
-    image: ghcr.io/stoatchat/proxy:v0.11.1
+    image: legitservices/stoked-proxy:sgc
     volumes:
       - type: bind
         source: ./Revolt.toml
@@ -130,7 +130,7 @@ services:
 
   # Tenor proxy
   gifbox:
-    image: ghcr.io/stoatchat/gifbox:v0.11.1
+    image: legitservices/stoked-gifbox:sgc
     volumes:
       - type: bind
         source: ./Revolt.toml
@@ -139,7 +139,7 @@ services:
 
   # Regular task daemon
   crond:
-    image: ghcr.io/stoatchat/crond:v0.11.1
+    image: legitservices/stoked-crond:sgc
     depends_on:
       database:
         condition: service_healthy
@@ -153,7 +153,7 @@ services:
 
   # Push notification daemon
   pushd:
-    image: ghcr.io/stoatchat/pushd:v0.11.1
+    image: legitservices/stoked-pushd:sgc
     depends_on:
       database:
         condition: service_healthy
@@ -169,7 +169,7 @@ services:
 
    # Voice ingress daemon
   voice-ingress:
-    image: ghcr.io/stoatchat/voice-ingress:v0.11.1
+    image: legitservices/stoked-voice-ingress:sgc
     restart: always
     depends_on:
       database:
@@ -213,6 +213,6 @@ services:
 
   # Web App
   web:
-    image: ghcr.io/stoatchat/for-web:103d2bf
+    image: legitservices/stoked-web:sgc
     restart: always
     env_file: .env.web
