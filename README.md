@@ -2,12 +2,12 @@
 <h1>
   Stoat Self-Hosted
   
-  [![Stars](https://img.shields.io/github/stars/stoatchat/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoatchat/self-hosted/stargazers)
-  [![Forks](https://img.shields.io/github/forks/stoatchat/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoatchat/self-hosted/network/members)
-  [![Pull Requests](https://img.shields.io/github/issues-pr/stoatchat/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoatchat/self-hosted/pulls)
-  [![Issues](https://img.shields.io/github/issues/stoatchat/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoatchat/self-hosted/issues)
-  [![Contributors](https://img.shields.io/github/contributors/stoatchat/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoatchat/self-hosted/graphs/contributors)
-  [![License](https://img.shields.io/github/license/stoatchat/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoatchat/self-hosted/blob/main/LICENSE)
+  [![Stars](https://img.shields.io/github/stars/stoked/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoked/self-hosted/stargazers)
+  [![Forks](https://img.shields.io/github/forks/stoked/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoked/self-hosted/network/members)
+  [![Pull Requests](https://img.shields.io/github/issues-pr/stoked/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoked/self-hosted/pulls)
+  [![Issues](https://img.shields.io/github/issues/stoked/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoked/self-hosted/issues)
+  [![Contributors](https://img.shields.io/github/contributors/stoked/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoked/self-hosted/graphs/contributors)
+  [![License](https://img.shields.io/github/license/stoked/self-hosted?style=flat-square&logoColor=white)](https://github.com/stoked/self-hosted/blob/main/LICENSE)
 </h1>
 Self-hosting Stoat using Docker
 </div>
@@ -150,7 +150,7 @@ apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docke
 Now, we can pull in the configuration for Stoat:
 
 ```bash
-git clone https://github.com/stoatchat/self-hosted stoat
+git clone https://github.com/stoked/self-hosted stoat
 cd stoat
 ```
 
@@ -163,7 +163,7 @@ chmod +x ./generate_config.sh
 
 The generate_config.sh script will create the neccessary secrets required to create a Stoat instance, and the secrets will be inserted into a file named `secrets.env`. You should back up this file, as losing it may result in you losing access to all files on your Stoat instance.
 
-You can find [more options here](https://github.com/stoatchat/stoatchat/blob/main/crates/core/config/Revolt.toml), some noteworthy configuration options:
+You can find [more options here](https://github.com/stoked/stoked/blob/main/crates/core/config/Revolt.toml), some noteworthy configuration options:
 
 - Email verification
 - Captcha
@@ -319,7 +319,7 @@ Add the following section to your `Revolt.toml` file:
 ```toml
 [api.registration]
 # Whether an invite should be required for registration
-# See https://github.com/stoatchat/self-hosted#making-your-instance-invite-only
+# See https://github.com/stoked/self-hosted#making-your-instance-invite-only
 invite_only = true
 ```
 
@@ -353,7 +353,7 @@ Due to an incomplete implementation, Stoat will kick any user that attempts to s
 > image: minio/minio:RELEASE.2022-10-24T18-35-07Z
 > ```
 
-> If you deployed Stoat before [2023-04-21](https://github.com/stoatchat/stoatchat/commit/32542a822e3de0fc8cc7b29af46c54a9284ee2de), you may have to flush your Redis database.
+> If you deployed Stoat before [2023-04-21](https://github.com/stoked/stoked/commit/32542a822e3de0fc8cc7b29af46c54a9284ee2de), you may have to flush your Redis database.
 >
 > ```bash
 > # for stock Redis and older KeyDB images:
@@ -436,7 +436,7 @@ Due to an incomplete implementation, Stoat will kick any user that attempts to s
 
 ## Security Advisories
 
-- (`2024-06-21`) [GHSA-f26h-rqjq-qqjq stoatchat/stoatchat: Unrestricted account creation.](https://github.com/stoatchat/stoatchat/security/advisories/GHSA-f26h-rqjq-qqjq)
+- (`2024-06-21`) [GHSA-f26h-rqjq-qqjq stoked/stoked: Unrestricted account creation.](https://github.com/stoked/stoked/security/advisories/GHSA-f26h-rqjq-qqjq)
 - (`2024-12-17`) [GHSA-7f9x-pm3g-j7p4 revoltchat/january: January service can call itself recursively, causing heavy load.](https://github.com/revoltchat/january/security/advisories/GHSA-7f9x-pm3g-j7p4)
-- (`2025-02-10`) [GHSA-8684-rvfj-v3jq stoatchat/stoatchat: Webhook tokens are freely accessible for users with read permissions.](https://github.com/stoatchat/stoatchat/security/advisories/GHSA-8684-rvfj-v3jq)
-- (`2025-02-10`) [GHSA-h7h6-7pxm-mc66 stoatchat/stoatchat: Nearby message fetch requests can be crafted to fetch entire message history.](https://github.com/stoatchat/stoatchat/security/advisories/GHSA-h7h6-7pxm-mc66)
+- (`2025-02-10`) [GHSA-8684-rvfj-v3jq stoked/stoked: Webhook tokens are freely accessible for users with read permissions.](https://github.com/stoked/stoked/security/advisories/GHSA-8684-rvfj-v3jq)
+- (`2025-02-10`) [GHSA-h7h6-7pxm-mc66 stoked/stoked: Nearby message fetch requests can be crafted to fetch entire message history.](https://github.com/stoked/stoked/security/advisories/GHSA-h7h6-7pxm-mc66)

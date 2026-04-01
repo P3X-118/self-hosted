@@ -182,7 +182,7 @@ services:
         target: /Revolt.toml
 
   livekit:
-    image: ghcr.io/stoatchat/livekit-server:v1.9.6
+    image: legitservices/livekit-server:sgc
     depends_on:
       redis:
         condition: service_started
