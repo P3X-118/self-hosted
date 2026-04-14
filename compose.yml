@@ -1,4 +1,8 @@
-name: stoat
+name: stoked
+
+networks:
+  traefik:
+    external: true
 
 services:
   # MongoDB: Database
@@ -49,7 +53,6 @@ services:
       default:
         aliases:
           - revolt-uploads.minio
-          # legacy support:
           - attachments.minio
           - avatars.minio
           - backgrounds.minio
@@ -58,24 +61,7 @@ services:
           - emojis.minio
     restart: always
 
-  # Caddy: Web server
-  caddy:
-    image: docker.io/caddy
-    restart: always
-    env_file: .env.web
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - ./data/caddy-data:/data
-      - ./data/caddy-config:/config
-    networks:
-      default:
-        aliases:
-         - "${STOAT_DOMAIN:-caddy}"
-
-  # API server
+  # API server — /api
   api:
     image: legitservices/stoked-api:sgc
     depends_on:
@@ -89,9 +75,21 @@ services:
       - type: bind
         source: ./Revolt.toml
         target: /Revolt.toml
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-api.rule: "Host(`${STOKED_DOMAIN}`) && PathPrefix(`/api`)"
+      traefik.http.routers.stoked-api.entrypoints: web-secure
+      traefik.http.routers.stoked-api.tls.certresolver: default
+      traefik.http.routers.stoked-api.middlewares: stoked-api-strip
+      traefik.http.middlewares.stoked-api-strip.stripprefix.prefixes: /api
+      traefik.http.services.stoked-api.loadbalancer.server.port: "14702"
+    networks:
+      - default
+      - traefik
     restart: always
 
-  # Events service
+  # Events service — /ws (WebSocket)
   events:
     image: legitservices/stoked-events:sgc
     depends_on:
@@ -103,9 +101,21 @@ services:
       - type: bind
         source: ./Revolt.toml
         target: /Revolt.toml
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-events.rule: "Host(`${STOKED_DOMAIN}`) && PathPrefix(`/ws`)"
+      traefik.http.routers.stoked-events.entrypoints: web-secure
+      traefik.http.routers.stoked-events.tls.certresolver: default
+      traefik.http.routers.stoked-events.middlewares: stoked-events-strip
+      traefik.http.middlewares.stoked-events-strip.stripprefix.prefixes: /ws
+      traefik.http.services.stoked-events.loadbalancer.server.port: "14703"
+    networks:
+      - default
+      - traefik
     restart: always
 
-  # File server
+  # File server — /autumn
   autumn:
     image: legitservices/stoked-file-server:sgc
     depends_on:
@@ -117,27 +127,63 @@ services:
       - type: bind
         source: ./Revolt.toml
         target: /Revolt.toml
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-autumn.rule: "Host(`${STOKED_DOMAIN}`) && PathPrefix(`/autumn`)"
+      traefik.http.routers.stoked-autumn.entrypoints: web-secure
+      traefik.http.routers.stoked-autumn.tls.certresolver: default
+      traefik.http.routers.stoked-autumn.middlewares: stoked-autumn-strip
+      traefik.http.middlewares.stoked-autumn-strip.stripprefix.prefixes: /autumn
+      traefik.http.services.stoked-autumn.loadbalancer.server.port: "14704"
+    networks:
+      - default
+      - traefik
     restart: always
 
-  # Metadata and image proxy
+  # Metadata and image proxy — /january
   january:
     image: legitservices/stoked-proxy:sgc
     volumes:
       - type: bind
         source: ./Revolt.toml
         target: /Revolt.toml
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-january.rule: "Host(`${STOKED_DOMAIN}`) && PathPrefix(`/january`)"
+      traefik.http.routers.stoked-january.entrypoints: web-secure
+      traefik.http.routers.stoked-january.tls.certresolver: default
+      traefik.http.routers.stoked-january.middlewares: stoked-january-strip
+      traefik.http.middlewares.stoked-january-strip.stripprefix.prefixes: /january
+      traefik.http.services.stoked-january.loadbalancer.server.port: "14705"
+    networks:
+      - default
+      - traefik
     restart: always
 
-  # Tenor proxy
+  # Tenor proxy — /gifbox
   gifbox:
     image: legitservices/stoked-gifbox:sgc
     volumes:
       - type: bind
         source: ./Revolt.toml
         target: /Revolt.toml
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-gifbox.rule: "Host(`${STOKED_DOMAIN}`) && PathPrefix(`/gifbox`)"
+      traefik.http.routers.stoked-gifbox.entrypoints: web-secure
+      traefik.http.routers.stoked-gifbox.tls.certresolver: default
+      traefik.http.routers.stoked-gifbox.middlewares: stoked-gifbox-strip
+      traefik.http.middlewares.stoked-gifbox-strip.stripprefix.prefixes: /gifbox
+      traefik.http.services.stoked-gifbox.loadbalancer.server.port: "14706"
+    networks:
+      - default
+      - traefik
     restart: always
 
-  # Regular task daemon
+  # Regular task daemon (no external routing)
   crond:
     image: legitservices/stoked-crond:sgc
     depends_on:
@@ -151,7 +197,7 @@ services:
         target: /Revolt.toml
     restart: always
 
-  # Push notification daemon
+  # Push notification daemon (no external routing)
   pushd:
     image: legitservices/stoked-pushd:sgc
     depends_on:
@@ -167,7 +213,7 @@ services:
         target: /Revolt.toml
     restart: always
 
-   # Voice ingress daemon
+  # Voice ingress daemon (no external routing)
   voice-ingress:
     image: legitservices/stoked-voice-ingress:sgc
     restart: always
@@ -181,6 +227,7 @@ services:
         source: ./Revolt.toml
         target: /Revolt.toml
 
+  # LiveKit — /livekit (WebSocket) + direct RTC ports
   livekit:
     image: legitservices/livekit-server:sgc
     depends_on:
@@ -190,13 +237,25 @@ services:
     ports:
       - "7881:7881"
       - "50000-50100:50000-50100/udp"
-    restart: always
     volumes:
       - type: bind
         source: ./livekit.yml
         target: /etc/livekit.yml
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-livekit.rule: "Host(`${STOKED_DOMAIN}`) && PathPrefix(`/livekit`)"
+      traefik.http.routers.stoked-livekit.entrypoints: web-secure
+      traefik.http.routers.stoked-livekit.tls.certresolver: default
+      traefik.http.routers.stoked-livekit.middlewares: stoked-livekit-strip
+      traefik.http.middlewares.stoked-livekit-strip.stripprefix.prefixes: /livekit
+      traefik.http.services.stoked-livekit.loadbalancer.server.port: "7880"
+    networks:
+      - default
+      - traefik
+    restart: always
 
-  # Create buckets for minio.
+  # Create buckets for minio
   createbuckets:
     image: docker.io/minio/mc
     depends_on:
@@ -211,8 +270,19 @@ services:
       exit 0;
       "
 
-  # Web App
+  # Web App — / (catch-all)
   web:
     image: legitservices/stoked-web:sgc
-    restart: always
     env_file: .env.web
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.stoked-web.rule: "Host(`${STOKED_DOMAIN}`)"
+      traefik.http.routers.stoked-web.entrypoints: web-secure
+      traefik.http.routers.stoked-web.tls.certresolver: default
+      traefik.http.routers.stoked-web.priority: "1"
+      traefik.http.services.stoked-web.loadbalancer.server.port: "5000"
+    networks:
+      - default
+      - traefik
+    restart: always
